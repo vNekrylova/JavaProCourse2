@@ -28,7 +28,7 @@ jobs:
       log_name: log_test1
     steps:
       - name: Download artifact from build_job
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: ${{ needs.build_job.outputs.log_name }}
 
@@ -48,7 +48,7 @@ jobs:
       log_name: log_test2
     steps:
       - name: Download artifact from test_job1
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: ${{ needs.test_job1.outputs.log_name }}
 
@@ -68,7 +68,7 @@ jobs:
       log_name: log_test3
     steps:
       - name: Download artifact from test_job2
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: ${{ needs.test_job2.outputs.log_name }}
 
@@ -88,7 +88,7 @@ jobs:
       log_name: log_dev
     steps:
       - name: Download artifact from test_job3
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: ${{ needs.test_job3.outputs.log_name }}
 
@@ -114,7 +114,7 @@ jobs:
     environment: production
     steps:
       - name: Download artifact from deploy_to_dev_job
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: log_dev
 
