@@ -8,166 +8,131 @@ on:
 
 jobs:
   build_job:
-    name: Build
     runs-on: ubuntu-latest
     outputs:
-      log-name: ${{ steps.set-log-name.outputs.name }}
+      log_name: log_build
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set LOG_FILE_NAME
-        id: set-log-name
-        run: echo "name=log.txt" >> "$GITHUB_OUTPUT"
-
       - name: Create log.txt
-        run: |
-          echo "=== CI LOG START ===" > log.txt
-          echo "--- Build Started ---" | tee -a log.txt
-          echo "Building project..."   | tee -a log.txt
-          echo "--- Build Completed ---" | tee -a log.txt
-          echo "========= LOG STATUS (BUILD) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
-          cat -n log.txt
+        run: echo "Build started" > log.txt
 
-      - name: Upload log.txt
-        uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
         with:
-          name: log
+          name: log_build
           path: log.txt
 
   test_job1:
-    name: Test Job 1
-    runs-on: ubuntu-latest
     needs: build_job
+    runs-on: ubuntu-latest
+    outputs:
+      log_name: log_test1
     steps:
-      - name: Download log.txt
-        uses: actions/download-artifact@v4
+      - name: Download artifact from build_job
+        uses: actions/download-artifact@v3
         with:
-          name: log
+          name: ${{ needs.build_job.outputs.log_name }}
 
-      - name: Append log (test_job1)
-        run: |
-          test -f log.txt
-          echo "--- Test Job 1 ---" | tee -a log.txt
-          echo "Running test 1..."  | tee -a log.txt
-          echo "--- Test Job 1 Completed ---" | tee -a log.txt
-          echo "========= LOG STATUS (TEST 1) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
-          cat -n log.txt
+      - name: Append log in test_job1
+        run: echo "Test Job 1 started" >> log.txt
 
-      - name: Upload log.txt
-        uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
         with:
-          name: log
+          name: log_test1
           path: log.txt
 
   test_job2:
-    name: Test Job 2
-    runs-on: ubuntu-latest
     needs: test_job1
+    runs-on: ubuntu-latest
+    outputs:
+      log_name: log_test2
     steps:
-      - name: Download log.txt
-        uses: actions/download-artifact@v4
+      - name: Download artifact from test_job1
+        uses: actions/download-artifact@v3
         with:
-          name: log
+          name: ${{ needs.test_job1.outputs.log_name }}
 
-      - name: Append log (test_job2)
-        run: |
-          test -f log.txt
-          echo "--- Test Job 2 ---" | tee -a log.txt
-          echo "Running test 2..."  | tee -a log.txt
-          echo "--- Test Job 2 Completed ---" | tee -a log.txt
-          echo "========= LOG STATUS (TEST 2) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
-          cat -n log.txt
+      - name: Append log in test_job2
+        run: echo "Test Job 2 started" >> log.txt
 
-      - name: Upload log.txt
-        uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
         with:
-          name: log
+          name: log_test2
           path: log.txt
 
   test_job3:
-    name: Test Job 3
-    runs-on: ubuntu-latest
     needs: test_job2
+    runs-on: ubuntu-latest
+    outputs:
+      log_name: log_test3
     steps:
-      - name: Download log.txt
-        uses: actions/download-artifact@v4
+      - name: Download artifact from test_job2
+        uses: actions/download-artifact@v3
         with:
-          name: log
+          name: ${{ needs.test_job2.outputs.log_name }}
 
-      - name: Append log (test_job3)
-        run: |
-          test -f log.txt
-          echo "--- Test Job 3 ---" | tee -a log.txt
-          echo "Running test 3..."  | tee -a log.txt
-          echo "--- Test Job 3 Completed ---" | tee -a log.txt
-          echo "========= LOG STATUS (TEST 3) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
-          cat -n log.txt
+      - name: Append log in test_job3
+        run: echo "Test Job 3 started" >> log.txt
 
-      - name: Upload log.txt
-        uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
         with:
-          name: log
+          name: log_test3
           path: log.txt
 
   deploy_to_dev_job:
-    name: Deploy to DEV
-    runs-on: ubuntu-latest
     needs: test_job3
+    runs-on: ubuntu-latest
+    outputs:
+      log_name: log_dev
     steps:
-      - name: Download log.txt
-        uses: actions/download-artifact@v4
+      - name: Download artifact from test_job3
+        uses: actions/download-artifact@v3
         with:
-          name: log
+          name: ${{ needs.test_job3.outputs.log_name }}
 
-      - name: Deploy to DEV
+      - name: Append deploy to dev log
         run: |
-          test -f log.txt
-          echo "---Deploy to DEV Started---"   | tee -a log.txt
-          echo "Deploying to DEV..."          | tee -a log.txt
-          echo "---Deploy to DEV Completed---" | tee -a log.txt
-          echo "========= LOG STATUS (DEV) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
+          echo "---Deploy to DEV Started---" >> log.txt
+          echo "Deploying to DEV..." >> log.txt
+          echo "---Deploy to DEV Completed---" >> log.txt
+          echo "========= MERGED LOG (DEV) ========="
+          wc -c log.txt
           cat -n log.txt
 
-      - name: Upload log.txt
-        uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
         with:
-          name: log
+          name: log_dev
           path: log.txt
 
   deploy_to_prd_job:
-    name: Deploy to PROD (Manual)
-    runs-on: ubuntu-latest
     needs: deploy_to_dev_job
+    runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-    concurrency:
-      group: production
-      cancel-in-progress: false
-    environment:
-      name: production
+    environment: production
     steps:
-      - name: Wait for manual approval
-        uses: hmarr/auto-approve-action@v3
+      - name: Download artifact from deploy_to_dev_job
+        uses: actions/download-artifact@v3
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
+          name: log_dev
 
-      - name: Download log.txt
-        uses: actions/download-artifact@v4
-        with:
-          name: log
+      - name: Manual approval required
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: echo "Manual deployment started..."
 
-      - name: Deploy to PROD
+      - name: Append deploy to prod log
         run: |
-          test -f log.txt
-          echo "---Deploy to PROD Started---"   | tee -a log.txt
-          echo "Deploying to PROD..."          | tee -a log.txt
-          echo "---Deploy to PROD Completed---" | tee -a log.txt
-          echo "========= LOG STATUS (PROD) ========="
-          wc -c log.txt | awk '{print "size(bytes):",$1}'
+          echo "---Deploy to PROD Started---" >> log.txt
+          echo "Deploying to PROD..." >> log.txt
+          echo "---Deploy to PROD Completed---" >> log.txt
+          echo "========= MERGED LOG (PROD) ========="
+          wc -c log.txt
           cat -n log.txt
+
+      - name: Upload artifact final
+        uses: actions/upload-artifact@v3
+        with:
+          name: log_prod
+          path: log.txt
